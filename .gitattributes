@@ -1,0 +1,2 @@
+# The libretro header comes from another project: it does not count for the language of this one.
+dsz/libretro.h linguist-vendored
