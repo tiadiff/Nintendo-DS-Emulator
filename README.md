@@ -1,71 +1,73 @@
-# DSZ Emulator Frontend
+# DSZ: Nintendo DS emulator for Windows with the melonDS core
 
-DSZ is a lightweight, high-performance frontend for Nintendo DS emulation, built natively for Windows using C# and WinForms. Under the hood, it harnesses the power of the libretro API to interface with the renowned melonDS core, delivering a seamless and highly optimized gaming experience. 
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+[![GPL v3 license](https://img.shields.io/badge/license-GPL%20v3-blue)](LICENSE)
 
-<img width="742" height="771" alt="Screenshot 2026-10-08 201912" src="https://github.com/user-attachments/assets/29d2a37f-72b7-4c6f-b44d-acd8a1d47127" />
+DSZ plays Nintendo DS games in a window shaped like the console. The emulation is done by [melonDS](https://github.com/libretro/melonDS), used as a libretro core. Everything around it is a small native program in C# and Windows Forms: no web framework, no menus to study.
 
-Designed for users who want a straightforward, no-nonsense application to play their Nintendo DS backups, DSZ eliminates the clutter of massive multi-emulator frontends. It focuses entirely on providing a smooth, native Windows experience with exactly the features you need.
+<img src="docs/images/nintendo-ds-emulator-windows.png" width="560" alt="DSZ, a Nintendo DS emulator for Windows: the two screens inside the shell of the console, with the buttons to open a game and speed it up">
 
-## Core Features
+[Get started](#get-started) · [Controls](#controls) · [Good to know](#good-to-know) · [How it works](#how-it-works)
 
-- Direct melonDS Integration: Connects directly to the melonDS libretro core dynamically. No complex setups or dependencies required.
-- Native UI: Built entirely in C# WinForms, guaranteeing minimal overhead and immediate startup times. The interface blends seamlessly with the Windows desktop environment.
-- Hardware-Accelerated Rendering: Video output is handled efficiently through direct memory marshaling, maintaining 60 frames per second without frame pacing issues.
-- Dynamic Fast-Forward: Integrated frame skipping and fast-forward controls allow you to speed up gameplay on the fly. Choose between 2x, 3x, 4x, or fully uncapped framerates directly from the settings panel.
-- Interactive Touch Screen: Full support for Nintendo DS touch input via mouse integration, passing coordinates and click states accurately to the emulator core.
-- Real-time Environment Adaptation: Features a dark overlay toggle (background brightness dimming) and live FPS monitoring superimposed on the display.
-- Save State Management: Automatic management of standard .sav files directly in the ROM directory, ensuring your progress is never lost.
+## Features
 
-## Why DSZ?
+- **Both screens, with touch.** The mouse is the stylus on the lower screen.
+- **Xbox controller,** recognized as soon as it is connected.
+- **Fast-forward** at 2x, 3x, 4x or without a limit.
+- **Remembers the last game** and opens it at the next start.
+- **Save files next to the game,** as standard `.sav` files.
+- **Volume, brightness of the shell and frame rate counter.**
 
-Many modern frontends are built on heavy web frameworks or require massive installations to run a single console core. DSZ is built on the philosophy of doing one thing perfectly. By binding the libretro C API directly into C# via P/Invoke, we cut out the middleman. The result is a highly responsive application that consumes very little RAM and CPU outside of what the emulation core itself demands. 
+## Get started
 
-The codebase has been refined to eliminate unsafe code blocks, utilizing secure memory marshaling techniques to parse Libretro memory maps and environment callbacks. This makes the project highly stable and crash-resistant.
+DSZ is built from its source code. You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
-## Technical Architecture
+```powershell
+git clone https://github.com/tiadiff/Nintendo-DS-Emulator.git
+cd Nintendo-DS-Emulator
+dotnet build dsz.slnx -c Release
+```
 
-The frontend acts as a Libretro host. It loads the core DLL dynamically and handles all required callbacks:
-- Environment Callback: Parses memory maps, variables (like touch mode), and system directories.
-- Video Refresh Callback: Renders the 16-bit RGB555 memory buffer to a high-performance Windows Forms PictureBox using Bitmap locking.
-- Audio Sample Callback: Synchronizes and outputs the audio stream using modern Windows Audio APIs.
-- Input State Callback: Maps standard keyboard inputs and mouse clicks to the virtual Nintendo DS buttons (A, B, X, Y, D-Pad, L, R, Start, Select) and touch panel.
+Start `dsz\bin\Release\net10.0-windows\dsz.exe`, click *SELECT ROM* on the shell and choose a `.nds` file.
 
-## Usage Guide
+This repository contains no games, BIOS or firmware. If a game does not start, copy `bios7.bin`, `bios9.bin` and `firmware.bin`, taken from your own console, into the folder of `dsz.exe`.
 
-1. Place your Nintendo DS ROMs (in .nds format) into the designated Resources folder or load them directly.
-2. Launch the application. The emulator will automatically bootstrap the melonDS core.
-3. Access the Settings panel to adjust the background brightness to your liking, toggle the FPS counter, or change the fast-forward multiplier for long RPG grinds.
-4. Audio volume can be adjusted directly from the main interface using the custom slider.
+## Controls
 
-Note: BIOS and Firmware files required by melonDS should be placed in the system directory for full compatibility with all titles.
+| Nintendo DS | Xbox controller |
+| :--- | :--- |
+| A, B | B, A |
+| X, Y | Y, X |
+| L, R | LB, RB |
+| Start, Select | Menu (Start), View (Back) |
+| D-pad | D-pad |
+| Touch screen | Left mouse button on the lower screen |
 
-## Building from Source
+The buttons are in the same position as on the console, so the letters are swapped. On the shell, the gear opens the settings, the double arrow turns fast-forward on and off, the slider sets the volume and *CLOSE* quits. Drag the shell to move the window.
 
-To compile DSZ yourself, you will need the .NET 10.0 SDK installed on your Windows machine. 
+## Good to know
 
-Open a terminal in the project directory and run:
-dotnet build -c Release
+- **The buttons need a controller.** The keyboard is not supported yet.
+- There are no save states: use the save function of the game.
+- Game Boy and Game Boy Advance games do not run. See [GBZ](https://github.com/tiadiff/GameBoy-Emulator) and [VB-GBA](https://github.com/tiadiff/GBA-Emulator-HelpWanted).
+- **Version 1.0.0 closes at once on a new PC,** because it looks for a game that is not there. Open `rom_path.txt`, next to `dsz.exe`, and replace its only line with the full path of your `.nds` file. The current source code does not have this problem.
 
-The compiled executable and its dependencies will be placed in the \bin\Release directory. 
+## How it works
 
-## Limitations
+DSZ is a libretro host. It loads `melonds_libretro.dll` through P/Invoke and answers its callbacks:
 
-- GameBoy Advance ROMs (.gba) are not supported. This frontend is strictly configured for Nintendo DS operation.
-- Advanced VRAM and OAM debugging tools have been disabled, as the melonDS libretro core does not publicly expose these memory addresses to the frontend.
+- **Video:** each frame of 256 × 384 pixels in XRGB8888 is copied to a bitmap and split between the two screens.
+- **Sound:** the samples go to WASAPI through NAudio. The length of the audio buffer also sets the pace of the emulation.
+- **Input:** XInput for the buttons, the position of the mouse for the touch screen.
+- **Files:** system files are read from the folder of the program, saves from the folder of the game.
 
-## Disclaimer
-
-DSZ is an emulation frontend and does not include any copyrighted ROMs, BIOS, or firmware files. Users must provide their own legally obtained backups.
+The code is in [`dsz`](dsz): `Form1.cs` has the window and the emulation loop, `LibretroWrapper.cs` the interface with the core.
 
 ## Contributing
 
-Contributions are welcome! Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, coding standards, and pull request workflows.
-
-## Security
-
-Please see [SECURITY.md](SECURITY.md) for our security policy and details on reporting security issues responsibly.
+Keyboard support, configurable buttons and save states are good places to start. See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for security problems.
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
-
+[GNU GPL v3](LICENSE), like the melonDS core. Nintendo DS is a trademark of Nintendo. This project is not affiliated with Nintendo or with the authors of melonDS.

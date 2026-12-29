@@ -482,3 +482,11 @@ $RECYCLE.BIN/
 *.swp
 *.nds
 *.sav
+
+# Games, console files and personal settings
+bios*.bin
+bios*.rom
+firmware.bin*
+rom_path.txt
+config.ini
+debug_emu.txt

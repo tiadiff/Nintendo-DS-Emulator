@@ -43,7 +43,7 @@ Have an idea to improve DSZ?
    git clone https://github.com/<your-username>/Nintendo-DS-Emulator.git
    cd Nintendo-DS-Emulator
    ```
-2. **Create a topic branch** from `main`:
+2. **Create a topic branch** from `master`:
    ```bash
    git checkout -b feature/my-new-feature
    ```
