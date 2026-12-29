@@ -1,5 +1,6 @@
 # DSZ: Nintendo DS emulator for Windows with the melonDS core
 
+[![Latest release](https://img.shields.io/github/v/release/tiadiff/Nintendo-DS-Emulator?label=download&color=2ea44f)](https://github.com/tiadiff/Nintendo-DS-Emulator/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 [![GPL v3 license](https://img.shields.io/badge/license-GPL%20v3-blue)](LICENSE)
@@ -17,11 +18,22 @@ DSZ plays Nintendo DS games in a window shaped like the console. The emulation i
 - **Fast-forward** at 2x, 3x, 4x or without a limit.
 - **Remembers the last game** and opens it at the next start.
 - **Save files next to the game,** as standard `.sav` files.
+- **Starts without the BIOS of the console,** thanks to the free one in melonDS.
 - **Volume, brightness of the shell and frame rate counter.**
 
 ## Get started
 
-DSZ is built from its source code. You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+1. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for x64, if you do not have it.
+2. Download `DSZ-1.0.1-win-x64.zip` from the [latest release](https://github.com/tiadiff/Nintendo-DS-Emulator/releases/latest) and extract it to a folder.
+3. Start `dsz.exe`, click *SELECT ROM* on the shell and choose a `.nds` file. DSZ is not signed: if Windows asks, choose *More info* and then *Run anyway*.
+
+No games are included. Use copies of the games you own, or homebrew.
+
+The BIOS files of the console are not included either, because melonDS has free replacements. They do less than the originals: if a game does not start or shows wrong graphics, copy `bios7.bin`, `bios9.bin` and `firmware.bin`, taken from your own console, into the folder of `dsz.exe`. DSZ then opens the start menu of the console, and you start the game from there.
+
+### Build from source
+
+With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
 
 ```powershell
 git clone https://github.com/tiadiff/Nintendo-DS-Emulator.git
@@ -29,9 +41,7 @@ cd Nintendo-DS-Emulator
 dotnet build dsz.slnx -c Release
 ```
 
-Start `dsz\bin\Release\net10.0-windows\dsz.exe`, click *SELECT ROM* on the shell and choose a `.nds` file.
-
-This repository contains no games, BIOS or firmware. If a game does not start, copy `bios7.bin`, `bios9.bin` and `firmware.bin`, taken from your own console, into the folder of `dsz.exe`.
+The program is `dsz\bin\Release\net10.0-windows\dsz.exe`.
 
 ## Controls
 
@@ -51,7 +61,6 @@ The buttons are in the same position as on the console, so the letters are swapp
 - **The buttons need a controller.** The keyboard is not supported yet.
 - There are no save states: use the save function of the game.
 - Game Boy and Game Boy Advance games do not run. See [GBZ](https://github.com/tiadiff/GameBoy-Emulator) and [VB-GBA](https://github.com/tiadiff/GBA-Emulator-HelpWanted).
-- **Version 1.0.0 closes at once on a new PC,** because it looks for a game that is not there. Open `rom_path.txt`, next to `dsz.exe`, and replace its only line with the full path of your `.nds` file. The current source code does not have this problem.
 
 ## How it works
 
