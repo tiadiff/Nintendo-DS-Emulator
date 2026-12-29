@@ -192,10 +192,12 @@ namespace dsz
                 }
             }
 
-            string romPath = @"C:\Users\matti\source\repos\dsz\dsz\Resources\ChinatownWars.nds";
+            // The path of the last ROM is kept next to the program. On the first start there is none:
+            // the window opens without a game and waits for the ROM button.
+            string romPath = "";
             if (System.IO.File.Exists("rom_path.txt"))
             {
-                romPath = System.IO.File.ReadAllText("rom_path.txt");
+                romPath = System.IO.File.ReadAllText("rom_path.txt").Trim();
             }
 
             typeof(Panel).InvokeMember("DoubleBuffered", System.Reflection.BindingFlags.SetProperty | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, panel1, new object[] { true });
@@ -218,7 +220,10 @@ namespace dsz
                 }
             };
 
-            StartEmulator(romPath);
+            if (System.IO.File.Exists(romPath))
+            {
+                StartEmulator(romPath);
+            }
         }
 
         private void panel3_Click(object sender, EventArgs e)
