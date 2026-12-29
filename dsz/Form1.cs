@@ -338,6 +338,16 @@ namespace dsz
         private XINPUT_STATE xState;
         private bool isGamepadConnected = false;
 
+        // The core uses these files only when all three are present, otherwise it falls back to its own.
+        private bool HasConsoleFiles()
+        {
+            foreach (string name in new[] { "bios7.bin", "bios9.bin", "firmware.bin" })
+            {
+                if (!System.IO.File.Exists(System.IO.Path.Combine(sysDir, name))) return false;
+            }
+            return true;
+        }
+
         private void StartEmulator(string romPath)
         {
             panel1.MouseDown += (s, e) => { isTouchPressed = true; UpdateTouch(e.X, e.Y); };
@@ -378,6 +388,15 @@ namespace dsz
                     if (key == "melonds_touch_mode")
                     {
                         rv.value = Marshal.StringToHGlobalAnsi("Touch");
+                        Marshal.StructureToPtr(rv, data, false);
+                        return true;
+                    }
+
+                    // Without the system files of a console the core has no start menu to show and
+                    // both screens stay white, so the game has to start by itself.
+                    if (key == "melonds_boot_directly" && !HasConsoleFiles())
+                    {
+                        rv.value = Marshal.StringToHGlobalAnsi("enabled");
                         Marshal.StructureToPtr(rv, data, false);
                         return true;
                     }
